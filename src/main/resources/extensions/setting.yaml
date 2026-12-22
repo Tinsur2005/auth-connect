@@ -1,0 +1,124 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: auth-connect-settings
+spec:
+  forms:
+    - group: github
+      label: GitHub 登录配置
+      formSchema:
+        - $formkit: text
+          name: clientId
+          label: Client ID
+          help: GitHub OAuth App 的 Client ID
+        - $formkit: secret
+          name: clientSecret
+          label: Client Secret
+          descriptionPreset: AuthConnect GitHub OAuth Client Secret
+          requiredKeys:
+            - key: clientSecret
+              help: GitHub OAuth App 的 Client Secret
+          help: 选择一个 Secret 资源保存 Client Secret，密钥字段名为 clientSecret
+        - $formkit: text
+          name: callbackUrl
+          label: 回调地址
+          placeholder: /login/oauth2/code/github
+          help: 留空使用默认值 /login/oauth2/code/github；可填写站内路径或以 http(s) 开头且与站点外部访问地址同源的完整地址
+        - $formkit: text
+          name: scope
+          label: Scope
+          placeholder: read:user user:email
+          help: 留空使用默认值 read:user user:email，多个 scope 用空格分隔
+    - group: gitee
+      label: Gitee 登录配置
+      formSchema:
+        - $formkit: text
+          name: clientId
+          label: Client ID
+          help: Gitee 第三方应用的 Client ID
+        - $formkit: secret
+          name: clientSecret
+          label: Client Secret
+          descriptionPreset: AuthConnect Gitee OAuth Client Secret
+          requiredKeys:
+            - key: clientSecret
+              help: Gitee 第三方应用的 Client Secret
+          help: 选择一个 Secret 资源保存 Client Secret，密钥字段名为 clientSecret
+        - $formkit: text
+          name: callbackUrl
+          label: 回调地址
+          placeholder: /login/oauth2/code/gitee
+          help: 留空使用默认值 /login/oauth2/code/gitee；可填写站内路径或以 http(s) 开头且与站点外部访问地址同源的完整地址
+        - $formkit: text
+          name: scope
+          label: Scope
+          placeholder: user_info
+          help: 留空使用默认值 user_info
+    - group: qq
+      label: QQ 登录配置
+      formSchema:
+        - $formkit: text
+          name: clientId
+          label: App ID
+          help: QQ 互联网站应用的 APP ID
+        - $formkit: secret
+          name: clientSecret
+          label: App Key
+          descriptionPreset: AuthConnect QQ Connect App Key
+          requiredKeys:
+            - key: clientSecret
+              help: QQ 互联网站应用的 APP Key
+          help: 选择一个 Secret 资源保存 App Key，密钥字段名为 clientSecret
+        - $formkit: text
+          name: callbackUrl
+          label: 回调地址
+          placeholder: /oauth/qq/callback
+          help: 留空使用默认值 /oauth/qq/callback；修改后必须同步到 QQ 互联后台，且与平台登记值完全一致
+        - $formkit: text
+          name: scope
+          label: Scope
+          placeholder: get_user_info
+          help: 留空使用默认值 get_user_info
+    - group: network
+      label: 出站网络与代理
+      formSchema:
+        - $formkit: switch
+          name: proxyEnabled
+          label: 启用 HTTP 代理
+          value: false
+          help: 开启后所有第三方平台出站请求都通过该代理
+        - $formkit: text
+          name: proxyHost
+          label: 代理主机
+          placeholder: 127.0.0.1
+        - $formkit: number
+          name: proxyPort
+          label: 代理端口
+          value: 7890
+        - $formkit: text
+          name: proxyUsername
+          label: 代理用户名
+          help: 代理无需认证时留空
+        - $formkit: secret
+          name: proxyPassword
+          label: 代理密码
+          descriptionPreset: AuthConnect HTTP Proxy Password
+          requiredKeys:
+            - key: proxyPassword
+              help: 代理密码
+          help: 代理需要认证时选择保存代理密码的 Secret，密钥字段名为 proxyPassword
+        - $formkit: number
+          name: connectTimeoutMs
+          label: 连接超时（毫秒）
+          value: 10000
+          help: 有效范围 1000-60000，留空或非法值将使用默认值 10000
+        - $formkit: number
+          name: responseTimeoutMs
+          label: 响应超时（毫秒）
+          value: 15000
+          help: 有效范围 1000-60000，留空或非法值将使用默认值 15000
+        - $formkit: number
+          name: maxResponseHeaderBytes
+          label: 最大响应头大小（字节）
+          value: 65536
+          help: 有效范围 8192-1048576，留空或非法值将使用默认值 65536

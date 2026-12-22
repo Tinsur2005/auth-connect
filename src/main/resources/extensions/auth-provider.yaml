@@ -1,0 +1,50 @@
+apiVersion: auth.halo.run/v1alpha1
+kind: AuthProvider
+metadata:
+  name: github
+  labels:
+    auth.halo.run/auth-binding: "true"
+spec:
+  displayName: GitHub
+  description: "使用 GitHub 账号登录"
+  logo: /plugins/auth-connect/assets/static/github.svg
+  website: https://github.com
+  helpPage: https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app
+  authenticationUrl: /oauth/authorization/github
+  bindingUrl: /oauth/authorization/github
+  unbindUrl: /apis/uc.api.auth.halo.run/v1alpha1/user-connections/github/disconnect
+  authType: oauth2
+---
+apiVersion: auth.halo.run/v1alpha1
+kind: AuthProvider
+metadata:
+  name: gitee
+  labels:
+    auth.halo.run/auth-binding: "true"
+spec:
+  displayName: Gitee
+  description: "使用 Gitee 账号登录"
+  logo: /plugins/auth-connect/assets/static/gitee.svg
+  website: https://gitee.com
+  helpPage: https://help.gitee.com/help/articles/4183
+  authenticationUrl: /oauth/authorization/gitee
+  bindingUrl: /oauth/authorization/gitee
+  unbindUrl: /apis/uc.api.auth.halo.run/v1alpha1/user-connections/gitee/disconnect
+  authType: oauth2
+---
+apiVersion: auth.halo.run/v1alpha1
+kind: AuthProvider
+metadata:
+  name: qq
+  labels:
+    auth.halo.run/auth-binding: "true"
+spec:
+  displayName: QQ
+  description: "使用 QQ 账号登录"
+  logo: /plugins/auth-connect/assets/static/qq.svg
+  website: https://q.qq.com
+  helpPage: https://wiki.connect.qq.com/
+  authenticationUrl: /oauth/authorization/qq
+  bindingUrl: /oauth/authorization/qq
+  unbindUrl: /apis/uc.api.auth.halo.run/v1alpha1/user-connections/qq/disconnect
+  authType: oauth2

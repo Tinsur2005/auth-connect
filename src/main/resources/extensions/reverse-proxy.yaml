@@ -1,0 +1,10 @@
+apiVersion: plugin.halo.run/v1alpha1
+kind: ReverseProxy
+metadata:
+  name: auth-connect-reverse-proxy
+  labels:
+    plugin.halo.run/pluginName: auth-connect
+rules:
+  - path: /static/**
+    file:
+      directory: static
