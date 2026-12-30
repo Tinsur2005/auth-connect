@@ -15,7 +15,16 @@ dependencies {
     implementation platform('run.halo.tools.platform:plugin:2.28.0')
     compileOnly 'run.halo.app:api'
 
+    implementation('com.webauthn4j:webauthn4j-core:0.31.11.RELEASE') {
+        exclude group: 'org.slf4j'
+        exclude group: 'tools.jackson'
+        exclude group: 'tools.jackson.core'
+        exclude group: 'tools.jackson.dataformat'
+        exclude group: 'com.fasterxml.jackson.core'
+    }
+
     testImplementation 'run.halo.app:api'
+    testImplementation 'tools.jackson.dataformat:jackson-dataformat-cbor'
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }

@@ -18,6 +18,8 @@ public class AuthConnectSettings {
 
     public static final String GROUP_NETWORK = "network";
 
+    public static final String GROUP_PASSKEY = "passkey";
+
     static final String CLIENT_SECRET_KEY = "clientSecret";
 
     static final String PROXY_PASSWORD_KEY = "proxyPassword";
@@ -59,6 +61,11 @@ public class AuthConnectSettings {
                             trimToEmpty(setting.getCallbackUrl()),
                             trimToEmpty(setting.getScope())));
         });
+    }
+
+    /** Passkey (WebAuthn) settings. Missing group yields defaults with passkey enabled. */
+    public Mono<PasskeySetting> passkeySetting() {
+        return settingFetcher.fetch(GROUP_PASSKEY, PasskeySetting.class).defaultIfEmpty(new PasskeySetting());
     }
 
     /**

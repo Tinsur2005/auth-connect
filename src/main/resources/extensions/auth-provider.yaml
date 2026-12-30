@@ -48,3 +48,17 @@ spec:
   bindingUrl: /oauth/authorization/qq
   unbindUrl: /apis/uc.api.auth.halo.run/v1alpha1/user-connections/qq/disconnect
   authType: oauth2
+---
+apiVersion: auth.halo.run/v1alpha1
+kind: AuthProvider
+metadata:
+  name: passkey
+  labels:
+    auth.halo.run/auth-binding: "true"
+spec:
+  displayName: 通行密钥
+  description: "使用通行密钥无密码登录"
+  logo: /plugins/auth-connect/assets/static/passkey.svg
+  authenticationUrl: /login/passkey
+  bindingUrl: /login/passkey/account
+  authType: oauth2

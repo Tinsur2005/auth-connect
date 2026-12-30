@@ -1,6 +1,6 @@
 # AuthConnect — Halo 第三方登录插件
 
-AuthConnect 通过各平台官方 OAuth 2.0 API，为 Halo 提供 GitHub、Gitee、QQ 第三方登录能力。插件复用 Halo 内置的登录页与个人中心，不修改核心代码，不新增数据库表，并预留 Provider SPI 以便后续接入其他平台。
+AuthConnect 通过各平台官方 OAuth 2.0 API，为 Halo 提供 GitHub、Gitee、QQ 第三方登录能力，同时内置基于 WebAuthn/FIDO2 的通行密钥（Passkey）注册与无密码登录能力。插件复用 Halo 内置的登录页与个人中心，不修改核心代码，不新增数据库表，并预留 Provider SPI 以便后续接入其他平台。
 
 ## 一、功能概览
 
@@ -8,7 +8,8 @@ AuthConnect 通过各平台官方 OAuth 2.0 API，为 Halo 提供 GitHub、Gitee
 2. 已登录用户可在个人中心「身份认证」中绑定、解绑第三方账号。
 3. 支持为每个平台单独配置 Client ID、Client Secret（Halo Secret）、回调地址与 Scope。
 4. 支持 HTTP 出站代理（默认关闭），便于访问 GitHub 等境外平台。
-5. 目标 Halo 版本：`>= 2.23.0`（基于 Halo 2.28.x 依赖构建，建议在 2.23.x 与 2.28.x 分别验证）。
+5. 支持通行密钥（Passkey）无密码登录：已登录用户可为当前账号添加、重命名、删除通行密钥，登录页可使用通行密钥直接登录；页面与接口独立于主题用户中心，适配重写过用户中心的主题。
+6. 目标 Halo 版本：`>= 2.23.0`（基于 Halo 2.28.x 依赖构建，建议在 2.23.x 与 2.28.x 分别验证）。
 
 ## 二、默认回调地址
 
@@ -58,6 +59,20 @@ AuthConnect 通过各平台官方 OAuth 2.0 API，为 Halo 提供 GitHub、Gitee
 1. 进入 Halo 控制台「用户」→「身份认证」，启用需要展示的平台，并可按需调整排序。
 2. 启用后，未登录用户访问 `/login` 页面即可看到对应的第三方登录按钮。
 3. 未启用的平台即使直接访问 `/oauth/authorization/{providerId}` 也会被拒绝。
+4. 通行密钥（`passkey`）默认未启用，需要在「身份认证」中启用后才会显示在登录页；启用后用户中心「身份认证」中也会出现「通行密钥」管理入口。
+
+### 4.4 通行密钥（Passkey）配置与使用
+
+1. 进入 Halo 控制台「插件」→ AuthConnect →「设置」→「通行密钥（Passkey）配置」：
+   - 「启用通行密钥登录」：默认开启，关闭后无法使用通行密钥登录或添加新通行密钥。
+   - 「RP ID（依赖方标识）」：通常留空，自动使用当前站点域名。
+   - 「RP 名称」：浏览器或系统通行密钥弹窗中显示的名称，留空使用 `Halo`。
+2. 站点必须通过 **HTTPS** 访问（`http://localhost` 或 `http://127.0.0.1` 本地调试除外），且需要使用域名访问，不能使用 IP 地址。
+3. 如果同时使用主域名和 `www` 子域名，可将 RP ID 填写为主域名（例如 `tinsur.cn`）；当前访问域名必须与该 RP ID 一致或为其子域名。
+4. 已登录用户访问 `/login/passkey/account`（或在个人中心「身份认证」中点击「通行密钥」）进入通行密钥管理页，可为当前账号添加、重命名、删除通行密钥。每个账号最多添加 10 个。
+5. 未登录用户可直接访问 `/login/passkey` 使用通行密钥登录；用户名可留空（由系统提示选择该设备上保存的通行密钥），也可填写用户名以缩小可选范围。
+6. 添加成功后私钥仅保存在用户设备中，服务器只保存 WebAuthn 凭据公钥、签名计数器与设备名称。删除最后一个通行密钥不会影响密码或其他登录方式。
+7. 通行密钥的 RP ID 需与注册时保持一致，修改站点外部访问地址或 RP ID 后，原有通行密钥可能无法继续登录，需要重新添加。
 
 ## 五、登录、绑定与解绑规则
 
@@ -82,6 +97,13 @@ AuthConnect 通过各平台官方 OAuth 2.0 API，为 Halo 提供 GitHub、Gitee
 
 在个人中心「身份认证」中点击解绑，复用 Halo 核心的解绑能力。
 
+### 5.4 通行密钥登录与安全
+
+1. 未登录用户访问 `/login/passkey` 或点击登录页的「通行密钥」按钮，浏览器调用系统 WebAuthn 验证后建立 Halo 会话并跳转到 `/uc`。
+2. 每次注册或登录都会生成随机 challenge，保存在服务端 WebSession 中，5 分钟内有效且只消费一次；校验失败后需重新发起。
+3. 登录时会校验 challenge、来源 Origin、RP ID、签名、用户存在性与账号状态；删除或禁用账号无法通过通行密钥登录。
+4. 通行密钥弹窗验证由浏览器与操作系统完成，站点不接触、不保存用户私钥。
+
 ## 六、安全设计
 
 1. 所有配置中的密钥（Client Secret、App Key、代理密码）均通过 Halo Secret 保存，不落入插件 ConfigMap，配置对象日志输出隐藏敏感值。
@@ -91,6 +113,7 @@ AuthConnect 通过各平台官方 OAuth 2.0 API，为 Halo 提供 GitHub、Gitee
 5. 所有出站请求走响应式 WebClient，设置连接/响应超时、响应头与响应体上限，不自动跟随重定向。
 6. 配置缺失、Secret 缺失、平台状态读取失败时默认拒绝（fail closed）。
 7. 日志不记录 token、secret、authorization code 或带 access_token 的 URL。
+8. 通行密钥仅保存 WebAuthn attestation 公钥信息与签名计数器，不保存任何可导出私钥；注册、登录和凭据管理接口均执行 CSRF、登录态、归属校验与限流保护。
 
 ## 七、扩展新平台
 
@@ -98,10 +121,11 @@ AuthConnect 通过各平台官方 OAuth 2.0 API，为 Halo 提供 GitHub、Gitee
 
 ## 八、测试与验收清单
 
-1. 单元测试：`./gradlew test`（覆盖回调地址解析、Provider 支持逻辑、插件生命周期）。
+1. 单元测试：`./gradlew test`（覆盖回调地址解析、Provider 支持逻辑、插件生命周期、通行密钥配置校验与页面渲染）。
 2. 三个平台分别完成：登录页展示 → 授权 → 首次登录注册 → 个人中心绑定 → 解绑。
 3. 异常场景：平台未启用、配置缺失、回调地址非法或冲突、回调取消授权（error 参数）、state 过期或无效、重复绑定、绑定他人已占用身份。
 4. 开启代理后验证 GitHub 出站正常，关闭代理后验证直连。
+5. 通行密钥：启用 AuthProvider → 登录后在 `/login/passkey/account` 添加通行密钥 → 退出登录 → 通过 `/login/passkey` 使用通行密钥登录 → 重命名/删除通行密钥。
 
 ## 九、开发说明
 
@@ -110,4 +134,5 @@ AuthConnect 通过各平台官方 OAuth 2.0 API，为 Halo 提供 GitHub、Gitee
    - `config`：插件设置读取、Secret 解析、出站 WebClient 构建。
    - `provider`：平台 SPI 与 GitHub、Gitee、QQ 实现。
    - `flow`：授权状态、回调路由与地址解析、限流、安全过滤器、页面渲染。
+   - `passkey`：WebAuthn4J 通行密钥注册/认证服务、Challenge 存储、凭据 Extension 仓储、独立登录与管理页面。
 3. 本项目不涉及数据库变更，无需执行 SQL 脚本。
