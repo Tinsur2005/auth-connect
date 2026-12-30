@@ -72,14 +72,18 @@ body {
 .pk-icon {
   width: 46px;
   height: 46px;
-  border-radius: 13px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #5b8cff, #2454d8);
-  color: #fff;
+  color: #64748b;
   flex: 0 0 auto;
-  box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+  background: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  .pk-icon {
+    color: #cbd5e1;
+  }
 }
 
 .pk-icon svg {
