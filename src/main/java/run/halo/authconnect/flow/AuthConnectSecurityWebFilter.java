@@ -65,7 +65,12 @@ public class AuthConnectSecurityWebFilter implements AuthenticationSecurityWebFi
 
     private static final URI USER_CENTER_URI = URI.create("/uc");
 
-    private static final URI BIND_SUCCESS_URI = URI.create("/uc/profile?tab=authentication");
+    /**
+     * Redirect to the user center root after binding instead of a deep link like
+     * {@code /uc/profile?tab=authentication}. Themes may override the user center UI and only serve their custom routes
+     * at the root, in which case deep links can fall through to a 404 page.
+     */
+    private static final URI BIND_SUCCESS_URI = URI.create("/uc");
 
     private static final URI LOGIN_OAUTH2_SELECT_URI = URI.create("/login?oauth2_select");
 
