@@ -31,4 +31,19 @@ class ProviderProfileResponseRewriterTest {
         assertEquals("GitHub", github.get("displayName").asString());
         assertFalse(github.has("logo"));
     }
+
+    @Test
+    void skipsOnlyConsoleReferer() {
+        assertTrue(ProviderProfileResponseRewriter.isConsoleReferer(
+                "https://www.tinsur.cn/console/settings?group=authProviders"));
+        assertTrue(ProviderProfileResponseRewriter.isConsoleReferer("https://www.tinsur.cn/console"));
+        assertFalse(ProviderProfileResponseRewriter.isConsoleReferer(
+                "https://www.tinsur.cn/uc/profile?tab=authentication"));
+        assertFalse(ProviderProfileResponseRewriter.isConsoleReferer("https://www.tinsur.cn/uc"));
+        assertFalse(
+                ProviderProfileResponseRewriter.isConsoleReferer("https://www.tinsur.cn/authors/tinsur?tab=security"));
+        assertFalse(ProviderProfileResponseRewriter.isConsoleReferer("https://www.tinsur.cn/consolex/settings"));
+        assertFalse(ProviderProfileResponseRewriter.isConsoleReferer(null));
+        assertFalse(ProviderProfileResponseRewriter.isConsoleReferer(""));
+    }
 }

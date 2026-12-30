@@ -1,5 +1,6 @@
 package run.halo.authconnect.flow;
 
+import java.net.URI;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -30,11 +31,16 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Enriches Halo's console auth-provider list response for the currently authenticated user.
+ * Enriches Halo's auth-provider list response only for the user center "Authentication" page.
  *
  * <p>Halo's personal center "Authentication" page renders only the global {@code AuthProvider} logo/name/description.
  * For providers bound by the current user, this filter replaces the logo and name with the third-party account avatar
  * and nickname recorded in the {@code UserConnection} metadata, for GitHub, Gitee and QQ alike.
+ *
+ * <p>The response is rewritten for all user-facing pages, including the built-in user center ({@code /uc/**}) and
+ * themes that replace the user center with custom routes (for example {@code /authors/{name}?tab=security}). Only
+ * console pages ({@code /console/**}), which reuse the same API for system settings, keep the shared provider
+ * configuration instead of the current user's bound profile.
  */
 @Slf4j
 @Component
@@ -58,7 +64,8 @@ public class ProviderProfileResponseRewriter implements AfterSecurityWebFilter {
         var request = exchange.getRequest();
         if (!HttpMethod.GET.equals(request.getMethod())
                 || !AUTH_PROVIDERS_PATH.equals(
-                        request.getPath().pathWithinApplication().value())) {
+                        request.getPath().pathWithinApplication().value())
+                || isConsoleReferer(request.getHeaders().getFirst(HttpHeaders.REFERER))) {
             return chain.filter(exchange);
         }
         return securityContextRepository
@@ -90,6 +97,18 @@ public class ProviderProfileResponseRewriter implements AfterSecurityWebFilter {
                                 return chain.filter(new ProfileAwareExchange(exchange, profiles));
                             });
                 });
+    }
+
+    static boolean isConsoleReferer(String referer) {
+        if (!StringUtils.hasText(referer)) {
+            return false;
+        }
+        try {
+            var path = URI.create(referer).getPath();
+            return path != null && (path.equals("/console") || path.startsWith("/console/"));
+        } catch (IllegalArgumentException error) {
+            return false;
+        }
     }
 
     private Map<String, BoundProfile> buildProfiles(java.util.List<UserConnection> connections) {
