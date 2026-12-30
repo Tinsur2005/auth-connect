@@ -22,6 +22,12 @@ dependencies {
         exclude group: 'tools.jackson.dataformat'
         exclude group: 'com.fasterxml.jackson.core'
     }
+    // Halo runtime does not expose Jackson CBOR to plugin class loaders, but WebAuthn4J requires CBORMapper.
+    // Bundle only the CBOR dataformat classes and reuse Halo's Jackson core/databind classes from the parent loader.
+    implementation('tools.jackson.dataformat:jackson-dataformat-cbor') {
+        exclude group: 'tools.jackson'
+        exclude group: 'tools.jackson.core'
+    }
 
     testImplementation 'run.halo.app:api'
     testImplementation 'tools.jackson.dataformat:jackson-dataformat-cbor'
