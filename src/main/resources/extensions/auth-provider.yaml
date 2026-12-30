@@ -58,7 +58,8 @@ metadata:
 spec:
   displayName: 通行密钥
   description: "使用通行密钥无密码登录"
-  logo: /plugins/auth-connect/assets/static/passkey.svg
+  logo: /plugins/auth-connect/assets/static/passkey.svg?v=3
   authenticationUrl: /login/passkey
   bindingUrl: /login/passkey/account
-  authType: oauth2
+  method: post
+  authType: form

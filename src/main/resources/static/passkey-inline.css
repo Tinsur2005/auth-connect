@@ -1,0 +1,26 @@
+.pk-inline-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-text-secondary, #6b7280);
+}
+
+.pk-inline-alert {
+  display: none;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.55;
+  word-break: break-word;
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+}
+
+.pk-inline-alert[hidden] {
+  display: none !important;
+}
+
+.pk-inline-alert.is-visible {
+  display: block;
+}
