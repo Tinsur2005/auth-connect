@@ -81,7 +81,6 @@ public class PasskeyPageRenderer {
                       <p class="pk-hint">每个账号最多可添加 10 个通行密钥。删除后对应设备将不能再用于登录，仍可使用密码或其他登录方式。</p>
                       <div class="pk-footer">
                         <a class="pk-link" href="%s">返回个人中心</a>
-                        <a class="pk-link" href="/login/passkey">使用通行密钥登录</a>
                       </div>
                     </div>
                     """.formatted(ICON, escapedUser, escapedBack), ACCOUNT_JS, csrf);
